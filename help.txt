@@ -3,4 +3,4 @@ https://ui.shadcn.com/docs/components/base/data-table
 https://console.neon.tech/app/projects/purple-wildflower-02656576/branches/br-little-lake-avb6u7pf/tables?database=neondb
 https://orm.drizzle.team/docs/tutorials/drizzle-nextjs-neon
 
-At the YouTube video I stop at the 13 min and 31 secunds: https://www.youtube.com/watch?v=sVy46ocQT-E&t=15s
+At the YouTube video I stop at the 24 min and 25 secunds: https://www.youtube.com/watch?v=sVy46ocQT-E&t=15s
