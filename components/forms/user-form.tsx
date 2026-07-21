@@ -40,7 +40,6 @@ export default function UserForm() {
     defaultValues: {
       username: "",
       email: ""
-      // password: undefined
     }
   });
 
