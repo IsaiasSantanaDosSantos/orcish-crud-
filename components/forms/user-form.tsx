@@ -1,46 +1,51 @@
-"use client";
+'use client';
 
-import * as z from "zod";
-import { useState } from "react";
+import * as z from 'zod';
+import { useState } from 'react';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
 const formSchema = z.object({
   username: z
     .string()
-    .min(5, "Username must be at least 5 characters.")
-    .max(32, "Username must be at most 32 characters."),
-  email: z.string().email("Please enter a valid email address.")
+    .min(5, 'Username must be at least 5 characters.')
+    .max(32, 'Username must be at most 32 characters.'),
+  email: z.string().email('Please enter a valid email address.'),
   // password: z
   //   .string()
   //   .min(8, "Password must be at least 8 characters.")
   //   .max(32, "Password must be at most 32 characters.")
   //   .optional()
 });
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Field,
   FieldError,
   FieldGroup,
-  FieldLabel
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+  FieldLabel,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 
-import { createUser } from "@/server/users";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { createUser, updateUser } from '@/server/users';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import { User } from '@/db/schema';
 
-export default function UserForm() {
-  const router = useRouter();
+interface UserFormProps {
+  user?: User;
+}
+
+export default function UserForm({ user }: UserFormProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "",
-      email: ""
-    }
+      username: user?.username || '',
+      email: user?.email || '',
+    },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -48,16 +53,24 @@ export default function UserForm() {
     try {
       const userData = {
         ...values,
-        password: "password123" // Set a default password for the user
+        password: 'password123', // Set a default password for the user
       };
-      await createUser(userData);
+
+      if (user) {
+        await updateUser({
+          ...userData,
+          id: user.id,
+        });
+      } else {
+        await createUser(userData);
+      }
       form.reset();
 
-      toast.success("User created successfully!");
+      toast.success(`User ${user ? 'updated' : 'added'} created successfully!`);
       router.refresh(); // Refresh the page to show the new user in the list
     } catch (error) {
       console.error(error);
-      toast.error("Failed to create user.");
+      toast.error(`Failed to ${user ? 'updated' : 'added'} user.`);
     } finally {
       setIsLoading(false);
     }
@@ -126,7 +139,11 @@ export default function UserForm() {
             /> */}
       </FieldGroup>
       <Button disabled={isLoading} type="submit" form="form-rhf-demo">
-        {isLoading ? <Loader2 className="size-4animate-spin" /> : "Create User"}
+        {isLoading ? (
+          <Loader2 className="size-4animate-spin" />
+        ) : (
+          `${user ? 'Update' : 'Add'} User`
+        )}
       </Button>
     </form>
   );

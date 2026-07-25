@@ -8,6 +8,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Pencil } from 'lucide-react';
+
+import DeleteUserButton from './delete-user-button';
+import UserForm from './forms/user-form';
 
 export default async function UserTable() {
   const users = await getUsers();
@@ -20,7 +31,7 @@ export default async function UserTable() {
           <TableHead className="w-[100px]">Email</TableHead>
           <TableHead>UserName</TableHead>
           <TableHead>Created At</TableHead>
-          <TableHead className="text-right">Update At</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -30,7 +41,20 @@ export default async function UserTable() {
             <TableCell>{user.username}</TableCell>
             <TableCell>{user.createdAt?.toLocaleString()}</TableCell>
             <TableCell className="text-right">
-              {user.updateAt?.toLocaleString()}
+              <Dialog>
+                <DialogTrigger>
+                  <span>
+                    <Pencil className="size-4" />
+                  </span>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Edit User</DialogTitle>
+                    <UserForm user={user} />
+                  </DialogHeader>
+                </DialogContent>
+              </Dialog>
+              <DeleteUserButton userId={user.id} />
             </TableCell>
           </TableRow>
         ))}
